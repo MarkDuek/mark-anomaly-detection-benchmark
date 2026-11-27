@@ -239,12 +239,16 @@ body:has(.runs-page) :where(main) {
 }
 
 .run-controls select,
+.selection-axis select,
 .feature-selector {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text);
   padding: 0.45rem 0.6rem;
 }
+
+.selection-axis { color: var(--text-secondary); display: grid; font-size: 0.875rem; font-weight: 600; gap: 0.35rem; margin-bottom: 0.5rem; max-width: 24rem; }
+.run-explorer section[aria-labelledby="signals-heading"] { margin-top: 3rem; }
 
 .feature-selector { gap: 0; position: relative; }
 .feature-selector > div { display: grid; gap: 0.5rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -0.75rem; max-height: 13rem; overflow: auto; padding: 0 0 0.6rem; }

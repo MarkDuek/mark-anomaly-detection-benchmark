@@ -267,6 +267,10 @@ def load_run_data(
             "validation_threshold": validated_manifest.get("selected_threshold"),
             "threshold_calibration": validated_manifest.get("threshold_state", {}),
             "selection": experiment.get("selection", {}),
+            "selected_epoch": validated_manifest.get("selected_epoch"),
+            "validation_history": load_validation_history(
+                runs_root / test_manifest["validated_run"]
+            ),
             "model_diagnostics": metrics.get("model_diagnostics", {}),
         },
         "features": {
@@ -276,6 +280,21 @@ def load_run_data(
             for feature_index, feature_name in enumerate(feature_names)
         },
     }
+
+
+def load_validation_history(run_dir: Path) -> list[dict[str, object]]:
+    path = run_dir / "validation_history.json"
+    if not path.is_file():
+        return []
+    history = json.loads(path.read_text())
+    return [
+        {
+            "epoch": result["epoch"],
+            "model_parameters": result["model_parameters"],
+            "selection_value": result["selection_value"],
+        }
+        for result in history
+    ]
 
 
 def run_display_name(run_id: str) -> str:

@@ -103,6 +103,22 @@ def test_visualization_exports_saved_test_run(
             }
         )
     )
+    (validated_dir / "validation_history.json").write_text(
+        json.dumps(
+            [
+                {
+                    "epoch": 1,
+                    "model_parameters": {"n_components": 1},
+                    "selection_value": 0.8,
+                },
+                {
+                    "epoch": 1,
+                    "model_parameters": {"n_components": 2},
+                    "selection_value": 0.7,
+                },
+            ]
+        )
+    )
     for directory, threshold in ((validated_dir, 0.6), (test_dir, 0.5)):
         (directory / "ranking_curves.json").write_text(
             json.dumps(ranking_curves((0, 1), (0.2, 0.8), threshold))
@@ -172,6 +188,19 @@ def test_visualization_exports_saved_test_run(
         "validation_threshold": 0.6,
         "threshold_calibration": {"threshold": 0.6},
         "selection": {"metric": "f1", "direction": "maximize"},
+        "selected_epoch": None,
+        "validation_history": [
+            {
+                "epoch": 1,
+                "model_parameters": {"n_components": 1},
+                "selection_value": 0.8,
+            },
+            {
+                "epoch": 1,
+                "model_parameters": {"n_components": 2},
+                "selection_value": 0.7,
+            },
+        ],
         "model_diagnostics": {"iterations": 1},
     }
 
