@@ -34,6 +34,12 @@ const comparison = `${base}runs/?dataset=creditcard&run=${maxentId}&run=${convId
   </div>
   <figcaption>Fig. 3 — Test precision–recall curves across operating thresholds. AP is average precision, as reported by the saved ranking metrics. These curves complement the thresholded F1 values rather than replacing them.</figcaption>
 </figure>
+<figure>
+  <div class="landing-chart" role="region" aria-label="ROC comparison; scroll horizontally on small screens" tabindex="0">
+    <img src={`${base}landing/creditcard-roc.svg`} width="720" height="430" loading="lazy" decoding="async" alt="Credit Card test ROC curves: ConvPCA AUC 0.9362, PCA AUC 0.9093, and MaxEnt-PCA AUC 0.9075." />
+  </div>
+  <figcaption>Fig. 4 — Test ROC curves across operating thresholds. The diagonal marks chance performance; ROC-AUC measures ranking quality independently of the selected threshold.</figcaption>
+</figure>
 <p class="landing-prose">PCA has the highest point F1 and average precision in this comparison; ConvPCA has the highest ROC-AUC and VUS-PR. The preferred method therefore depends on which errors and temporal tolerances matter. These are illustrative results on one dataset, not evidence of universal superiority. <a href={comparison}>Compare these three experiments →</a></p>
 
 <details class="landing-provenance">

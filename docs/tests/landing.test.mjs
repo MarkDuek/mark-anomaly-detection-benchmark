@@ -24,7 +24,7 @@ for (const [path, title] of [["runs/", "Compare"], ["runs/explorer/", "Explore"]
   assert.match(page, new RegExp(`<h1[^>]*>${title}<\\/h1>`));
 }
 assert.match(main, /<strong>Experiments<\/strong>/);
-for (const heading of ["1-a-framework-for-reproducible-evaluation", "2-current-study-principal-component-subspace-methods", "3-benchmark-design", "4-an-experiment-in-practice", "5-technical-documentation", "selected-references"]) {
+for (const heading of ["1-a-framework-for-reproducible-evaluation", "2-current-study", "3-benchmark-design", "4-an-experiment-in-practice", "5-technical-documentation", "selected-references"]) {
   assert.match(html, new RegExp(`href="#${heading}"`));
   assert.match(main, new RegExp(`id="${heading}"`));
 }
@@ -42,7 +42,7 @@ assert.match(main, /not the final experiment results/);
 const source = readFileSync(new URL("../src/components/LandingResults.astro", import.meta.url), "utf8");
 assert.doesNotMatch(source, /\bimport\s|\bfetch\s*\(|\breadFile|published-runs|runs\.json/);
 const images = [...main.matchAll(/<img\b[^>]*src="([^"]+)"[^>]*alt="([^"]+)"/g)];
-assert.deepEqual(images.map(([, src]) => src), [`${base}landing/creditcard-pca-run.svg`, `${base}landing/creditcard-precision-recall.svg`]);
+assert.deepEqual(images.map(([, src]) => src), [`${base}landing/creditcard-pca-run.svg`, `${base}landing/creditcard-precision-recall.svg`, `${base}landing/creditcard-roc.svg`]);
 const svgs = images.map(([, src, alt]) => {
   assert.ok(alt.length > 30);
   const path = src.slice(base.length);
@@ -72,6 +72,7 @@ for (const [id, values] of snapshot) {
   const cells = [...row.matchAll(/<td>([\s\S]*?)<\/td>/g)].map(([, cell]) => cell.replace(/<[^>]*>/g, ""));
   assert.deepEqual(cells, values, `Table must preserve the fixed snapshot for ${id}`);
   assert.ok(svgs[1].includes(`data-run-id="${id}"`));
+  assert.ok(svgs[2].includes(`data-run-id="${id}"`));
 }
 
 const design = main.match(/<section aria-labelledby="3-benchmark-design">([\s\S]*?)<\/section>/)[1];
