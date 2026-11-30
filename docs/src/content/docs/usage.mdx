@@ -11,17 +11,19 @@ description: Set up, prepare data, run experiments, and build the documentation 
 | `uv` | Current release | Locked Python environment and dependencies. |
 | Node.js and npm | Current LTS recommended | Documentation site only. |
 
-## Benchmark Setup
+## Clone and Set Up
 
-From the repository root, create the locked Python environment:
+Clone the repository and create the locked Python environment:
 
 ```sh
+git clone https://github.com/MarkDuek/mark-anomaly-detection-benchmark.git
+cd mark-anomaly-detection-benchmark
 make setup
 ```
 
 `make setup` installs `uv` when needed and synchronizes the dependencies in `uv.lock`.
 
-## Prepare Data
+## Download and Prepare Data
 
 Dataset manifests in `data/manifests/` declare a pinned Hugging Face revision, split files, schemas, and checksums. Preparing a dataset downloads its raw files, validates them, writes the refined benchmark schema, and records refined checksums.
 
@@ -44,47 +46,41 @@ make prepare-all
 
 Raw and refined files are local artifacts under `data/raw/` and `data/refined/`; they are not committed to Git.
 
-## Run Experiments
+## Create an Experiment
 
-Experiment definitions in `experiments/` select a dataset, model, protocol, threshold selector, parameter candidates, and metric settings.
-
-```sh
-make train EXPERIMENT=calit2-pca-inductive
-```
-
-Training evaluates every configured parameter candidate on validation data, selects a threshold from validation scores, and creates a validated run artifact.
+Experiment definitions in `experiments/` select a dataset, model, protocol, threshold selector, parameter candidates, and metric settings. Copy an existing definition, then update its `id` and settings:
 
 ```sh
-make evaluate EXPERIMENT=calit2-pca-inductive VALIDATED_RUN=<validated-run-id>
+cp experiments/calit2-pca-inductive.yaml experiments/my-experiment.yaml
 ```
 
-Testing applies the selector calibration without using test labels. Fixed selectors reuse their numeric validation threshold, while adaptive selectors derive a test threshold from persisted validation calibration and test scores. Inductive models restore the selected fitted model; transductive models instantiate a new model and fit/score the complete test feature batch according to their protocol.
-
-Run both phases together:
+## Run an Experiment
 
 ```sh
-make run EXPERIMENT=calit2-pca-inductive
+make run EXPERIMENT=my-experiment
 ```
 
-## Visualize Experiments
+This evaluates every configured candidate on validation data, selects a threshold, and evaluates the selected configuration without using test labels.
 
-After test artifacts exist, export the interactive experiment data:
+Run validation and testing separately when needed:
+
+```sh
+make train EXPERIMENT=my-experiment
+make evaluate EXPERIMENT=my-experiment VALIDATED_RUN=<validated-run-id>
+```
+
+## Review Results Locally
+
+After test artifacts exist, export the interactive experiment data and start the documentation site:
 
 ```sh
 make visualize
+cd docs
+npm ci
+npm run dev
 ```
 
-This writes `docs/public/runs.json`. The documentation site uses it for the **Compare** and **Explore** pages under **Experiments**.
-
-To publish selected local visualizations to GitHub Pages, add their test-run IDs to `docs/published-runs.txt` and run:
-
-```sh
-make publish
-```
-
-This copies the selected generated files to `docs/public/published-runs/`. Commit both that directory and `docs/published-runs.txt`; after running `make setup` once, the pre-commit hook runs `make publish` automatically whenever the list changes.
-
-For saved experiments containing `training_history.json`, `make visualize` writes an interactive `training.html` beside that file and exposes it through an **Open training diagnostics** link on the **Explore** page. Historical MaxEnt-PCA experiments can contain this history; new fits record only final diagnostics, not periodic monitoring or training charts.
+Open the URL printed by the development server, then use **Experiments → Compare** or **Experiments → Explore**.
 
 ## Quality Checks
 

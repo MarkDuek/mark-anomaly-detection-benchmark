@@ -95,6 +95,6 @@ for (const [, href] of main.matchAll(/href="([^"]+)"/g)) {
 const usage = readFileSync(new URL("usage/index.html", dist), "utf8");
 assert.match(usage, /data-has-sidebar/);
 assert.doesNotMatch(usage, /class="landing-page/);
-assert.match(usage, /Visualize Experiments/);
+assert.match(usage, /Review Results Locally/);
 assert.doesNotMatch(usage, /Visualize Runs|run comparison|run explorer/);
 console.log("Landing page structure and built-link checks passed.");
