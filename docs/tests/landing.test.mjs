@@ -74,6 +74,11 @@ for (const [id, values] of snapshot) {
   assert.ok(svgs[1].includes(`data-run-id="${id}"`));
   assert.ok(svgs[2].includes(`data-run-id="${id}"`));
 }
+for (const style of [
+  'stroke="#a21caf" stroke-width="2" stroke-dasharray=""',
+  'stroke="#2563eb" stroke-width="2" stroke-dasharray="6 3"',
+  'stroke="#4d7c0f" stroke-width="2" stroke-dasharray="2 3"',
+]) assert.ok(svgs[2].includes(style));
 
 const design = main.match(/<section aria-labelledby="3-benchmark-design">([\s\S]*?)<\/section>/)[1];
 assert.doesNotMatch(design, /href="https?:/);
