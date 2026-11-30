@@ -63,9 +63,9 @@ const panelX = panels.map(([, , content]) => [...content.match(/<path d="([^"]+)
 assert.equal(panelX[0].length, 300);
 panelX.forEach((coordinates) => assert.deepEqual(coordinates, panelX[0], "All panels must share one time axis"));
 const snapshot = [
-  ["20261105T114329131323Z-creditcard-maxent-pca-inductive-validation-f1-quantile-test", ["27", "0.6309", "0.9075", "0.2473"]],
-  ["20261105T121755831646Z-creditcard-convolutional-pca-order1-components-test", ["24", "0.5974", "0.9362", "0.3088"]],
-  ["20261105T115413243925Z-creditcard-pca-inductive-validation-f1-quantile-test", ["25", "0.6982", "0.9093", "0.2598"]],
+  ["20261105T114329131323Z-creditcard-maxent-pca-inductive-validation-f1-quantile-test", ["27", "0.6309", "0.9075", "0.9844"]],
+  ["20261105T121755831646Z-creditcard-convolutional-pca-order1-components-test", ["24", "0.5974", "0.9362", "0.9806"]],
+  ["20261105T115413243925Z-creditcard-pca-inductive-validation-f1-quantile-test", ["25", "0.6982", "0.9093", "0.9731"]],
 ];
 for (const [id, values] of snapshot) {
   const row = main.match(new RegExp(`<tr data-run-id="${id}">([\\s\\S]*?)<\\/tr>`))[1];

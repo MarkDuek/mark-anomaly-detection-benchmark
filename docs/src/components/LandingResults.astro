@@ -20,11 +20,11 @@ const comparison = `${base}runs/?dataset=creditcard&run=${maxentId}&run=${convId
 <div class="landing-table-scroll" role="region" aria-label="Credit Card test metrics; scroll horizontally on small screens" tabindex="0">
   <table class="landing-results-table">
     <caption>Credit Card test snapshot · 5 November 2026 · higher is better; bold is best among these three experiments</caption>
-    <thead><tr><th scope="col">Method</th><th scope="col">Components</th><th scope="col">Point F1</th><th scope="col">ROC-AUC</th><th scope="col">VUS-PR</th></tr></thead>
+    <thead><tr><th scope="col">Method</th><th scope="col">Components</th><th scope="col">Point F1</th><th scope="col">ROC-AUC</th><th scope="col">VUS-ROC</th></tr></thead>
     <tbody>
-      <tr data-run-id={maxentId}><th scope="row"><a href={explorer(maxentId)}>MaxEnt-PCA</a></th><td>27</td><td>0.6309</td><td>0.9075</td><td>0.2473</td></tr>
-      <tr data-run-id={convId}><th scope="row"><a href={explorer(convId)}>ConvPCA</a><small>Filter order 1</small></th><td>24</td><td>0.5974</td><td><strong>0.9362</strong></td><td><strong>0.3088</strong></td></tr>
-      <tr data-run-id={pcaId}><th scope="row"><a href={explorer(pcaId)}>PCA</a></th><td>25</td><td><strong>0.6982</strong></td><td>0.9093</td><td>0.2598</td></tr>
+      <tr data-run-id={maxentId}><th scope="row"><a href={explorer(maxentId)}>MaxEnt-PCA</a></th><td>27</td><td>0.6309</td><td>0.9075</td><td><strong>0.9844</strong></td></tr>
+      <tr data-run-id={convId}><th scope="row"><a href={explorer(convId)}>ConvPCA</a><small>Filter order 1</small></th><td>24</td><td>0.5974</td><td><strong>0.9362</strong></td><td>0.9806</td></tr>
+      <tr data-run-id={pcaId}><th scope="row"><a href={explorer(pcaId)}>PCA</a></th><td>25</td><td><strong>0.6982</strong></td><td>0.9093</td><td>0.9731</td></tr>
     </tbody>
   </table>
 </div>
