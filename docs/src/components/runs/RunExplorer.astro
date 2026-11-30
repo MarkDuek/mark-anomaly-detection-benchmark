@@ -1,7 +1,6 @@
 <section class="run-explorer" aria-labelledby="experiment-summary">
   <div class="run-controls">
     <label>Experiment <select id="run-selector"></select></label>
-    <details class="feature-selector"><summary>Features</summary><div id="feature-options"></div><button type="button" id="select-all">Select all</button><button type="button" id="clear-features">Clear</button></details>
   </div>
   <p id="run-status" class="run-status">Loading experiment data…</p>
   <section id="selected-run" hidden>
@@ -13,7 +12,17 @@
       <h3 id="configuration-heading">Experiment configuration</h3>
       <table><tbody id="configuration-details"></tbody></table>
     </section>
-    <div id="plot" aria-label="Synchronized experiment signals, anomaly score, prediction, and ground truth"></div>
+    <section aria-labelledby="selection-heading">
+      <h3 id="selection-heading">Validation selection</h3>
+      <label class="selection-axis">X parameter <select id="selection-axis"></select></label>
+      <p id="selection-status" role="status"></p>
+      <div id="selection-plot" role="img" aria-label="Validation selection value by candidate parameter" hidden></div>
+    </section>
+    <section aria-labelledby="signals-heading">
+      <h3 id="signals-heading">Signals, scores, predictions, and labels</h3>
+      <details class="feature-selector"><summary>Features</summary><div id="feature-options"></div><button type="button" id="select-all">Select all</button><button type="button" id="clear-features">Clear</button></details>
+      <div id="plot" aria-label="Synchronized experiment signals, anomaly score, prediction, and ground truth"></div>
+    </section>
     <section aria-labelledby="ranking-heading">
       <h3 id="ranking-heading">Ranking curves</h3>
       <p id="curve-status" role="status">Loading curves…</p>
@@ -35,6 +44,9 @@
   const configurationDetails = document.querySelector("#configuration-details");
   const curveStatus = document.querySelector("#curve-status");
   const curvePlots = document.querySelector("#curve-plots");
+  const selectionAxis = document.querySelector("#selection-axis");
+  const selectionStatus = document.querySelector("#selection-status");
+  let selectionPlot = document.querySelector("#selection-plot");
   let runs = {};
   let curveRequest;
   let assetRoot = "";
@@ -50,6 +62,30 @@
   const featureLabel = (run, feature) => `${run.feature_labels[feature]} (${feature})`;
   const snakeCase = (label) => label.replaceAll(" ", "_").replaceAll("-", "_").toLowerCase();
   const featureAxisLabel = (run, feature) => `${snakeCase(rawFeatureName(run, feature))}<br>(${feature})`;
+  const serialize = (item) => item && typeof item === "object" && !Array.isArray(item)
+    ? `{${Object.keys(item).sort().map((key) => `${JSON.stringify(key)}:${serialize(item[key])}`).join(",")}}`
+    : JSON.stringify(item) ?? "undefined";
+  const parameterText = (parameters) => Object.entries(parameters).map(([name, item]) => `${name}: ${serialize(item)}`).join("<br>");
+  const tocSections = [
+    ["experiment-summary", "Experiment summary"],
+    ["selection-heading", "Validation selection"],
+    ["signals-heading", "Signals, scores, predictions, and labels"],
+    ["ranking-heading", "Ranking curves"],
+  ];
+  const updateTableOfContents = () => document.querySelectorAll("starlight-toc, mobile-starlight-toc").forEach((toc) => {
+    const list = toc.querySelector("ul");
+    if (!list) return;
+    list.replaceChildren(...tocSections.map(([id, label]) => {
+      const link = document.createElement("a");
+      link.href = `#${id}`;
+      link.append(document.createElement("span"));
+      link.firstChild.textContent = label;
+      const item = document.createElement("li");
+      item.append(link);
+      return item;
+    }));
+  });
+  requestAnimationFrame(updateTableOfContents);
   const intervals = (labels, timestamps) => labels.reduce((result, label, index) => {
     if (label && !labels[index - 1]) result.push([timestamps[index], timestamps[index]]);
     if (label) result.at(-1)[1] = timestamps[index];
@@ -141,6 +177,94 @@
     });
   }
 
+  function renderSelection(run) {
+    const configuration = run.configuration || {};
+    const history = configuration.validation_history || [];
+    const parameterNames = [...new Set(history.flatMap(({ model_parameters: parameters }) => Object.keys(parameters)))];
+    selectionPlot.hidden = true;
+    if (!history.length || !parameterNames.length) {
+      selectionAxis.replaceChildren();
+      selectionAxis.closest("label").hidden = true;
+      selectionStatus.textContent = "Validation history is not available for this run.";
+      return;
+    }
+    const distinctCount = (name) => new Set(history.map(({ model_parameters: parameters }) => serialize(parameters[name]))).size;
+    const defaultAxis = parameterNames.includes("n_components") ? "n_components" : parameterNames.toSorted((left, right) => distinctCount(right) - distinctCount(left) || left.localeCompare(right))[0];
+    selectionAxis.closest("label").hidden = false;
+    selectionAxis.replaceChildren(...parameterNames.toSorted().map((name) => new Option(name, name)));
+    selectionAxis.value = defaultAxis;
+    const render = async () => {
+      try {
+        const xParameter = selectionAxis.value;
+        const varying = parameterNames.filter((name) => name !== xParameter && distinctCount(name) > 1);
+        const includeEpoch = new Set(history.map(({ epoch }) => epoch)).size > 1;
+        const series = new Map();
+        for (const result of history) {
+          const group = [
+            ...(includeEpoch ? [["epoch", result.epoch]] : []),
+            ...varying.map((name) => [name, result.model_parameters[name]]),
+          ];
+          const key = serialize(group);
+          if (!series.has(key)) series.set(key, { group, points: [] });
+          series.get(key).points.push(result);
+        }
+        let labelParameters = [...new Set([...series.values()].flatMap(({ group }) => group.map(([name]) => name)))];
+        for (const name of [...labelParameters]) {
+          const remaining = labelParameters.filter((key) => key !== name);
+          if (new Set([...series.values()].map(({ group }) => serialize(group.filter(([key]) => remaining.includes(key))))).size === series.size) labelParameters = remaining;
+        }
+        const numericAxis = history.every(({ model_parameters: parameters }) => Number.isFinite(parameters[xParameter]));
+        const xLabel = (parameters) => typeof parameters[xParameter] === "string" ? parameters[xParameter] : serialize(parameters[xParameter]);
+        const categories = numericAxis ? [] : [...new Set(history.map(({ model_parameters: parameters }) => xLabel(parameters)))];
+        const categoryIndex = new Map(categories.map((category, index) => [category, index]));
+        const traces = [...series.values()].map(({ group, points }) => {
+          const ordered = numericAxis ? points.toSorted((left, right) => left.model_parameters[xParameter] - right.model_parameters[xParameter]) : points;
+          const name = group.filter(([key]) => labelParameters.includes(key)).map(([key, item]) => `${key}=${serialize(item)}`).join(", ") || "Candidates";
+          return {
+            x: ordered.map(({ model_parameters: parameters }) => numericAxis ? parameters[xParameter] : categoryIndex.get(xLabel(parameters))),
+            y: ordered.map(({ selection_value: item }) => item),
+            customdata: ordered.map(({ epoch, model_parameters: parameters }) => [epoch, parameterText(parameters), xLabel(parameters)]),
+            type: "scatter",
+            mode: ordered.length === 1 ? "markers" : "lines+markers",
+            name,
+            hovertemplate: `${xParameter}: %{customdata[2]}<br>selection value: %{y:.4f}<br>epoch: %{customdata[0]}<br>%{customdata[1]}<extra></extra>`,
+          };
+        });
+        const selected = history.find(({ epoch, model_parameters: parameters }) => epoch === configuration.selected_epoch && serialize(parameters) === serialize(configuration.selected_parameters));
+        if (selected) traces.push({
+          x: [numericAxis ? selected.model_parameters[xParameter] : categoryIndex.get(xLabel(selected.model_parameters))],
+          y: [selected.selection_value],
+          customdata: [[xLabel(selected.model_parameters)]],
+          type: "scatter",
+          mode: "markers",
+          name: "Selected",
+          marker: { color: "#d97706", size: 13, symbol: "diamond" },
+          hovertemplate: `Selected<br>${xParameter}: %{customdata[0]}<br>selection value: %{y:.4f}<extra></extra>`,
+        });
+        selectionStatus.textContent = "";
+        const plot = selectionPlot.cloneNode(false);
+        plot.hidden = false;
+        selectionPlot.replaceWith(plot);
+        selectionPlot = plot;
+        await new Promise(requestAnimationFrame);
+        await Plotly.newPlot(plot, traces, {
+          title: { text: `Validation ${configuration.selection?.metric || "selection"}` },
+          xaxis: { title: { text: xParameter }, ...(numericAxis ? {} : { tickmode: "array", tickvals: categories.map((_, index) => index), ticktext: categories }) },
+          yaxis: { title: { text: "selection value" } },
+          hovermode: "closest",
+          legend: { orientation: "h", x: 0, y: -0.35, yanchor: "top" },
+          margin: { t: 65, b: 185, l: 65, r: 20 },
+        }, { responsive: true, displaylogo: false });
+      } catch (error) {
+        console.error(error);
+        selectionPlot.hidden = true;
+        selectionStatus.textContent = "Could not render validation selection.";
+        }
+    };
+    selectionAxis.onchange = render;
+    render();
+  }
+
   async function renderCurves(run) {
     curveRequest?.abort();
     const request = new AbortController();
@@ -200,7 +324,7 @@
     document.querySelector("#training-link").href = run.training_url ? `${import.meta.env.BASE_URL}${assetRoot}${run.training_url}` : "";
     document.querySelector("#experiment-id").textContent = run.display_name; document.querySelector("#run-id").textContent = `${run.run_time}  ${id}`;
     featureOptions.replaceChildren(...Object.keys(run.features).map((feature, index) => { const label = document.createElement("label"); label.innerHTML = `<input type="checkbox" value="${feature}" ${index < 4 ? "checked" : ""}><span>${rawFeatureName(run, feature)} <small>(${feature})</small></span>`; label.querySelector("input").addEventListener("change", () => renderPlot(run)); return label; }));
-    renderMetrics(run); renderConfiguration(run); renderPlot(run); renderCurves(run);
+    renderMetrics(run); renderConfiguration(run); renderSelection(run); renderPlot(run); renderCurves(run);
   }
 
   document.querySelector("#select-all").addEventListener("click", () => { featureOptions.querySelectorAll("input").forEach((input) => input.checked = true); renderPlot(runs[selector.value]); });

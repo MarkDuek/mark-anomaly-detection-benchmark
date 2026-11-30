@@ -1,1 +1,4 @@
 # Test-run IDs to publish on GitHub Pages, one per line.
+20261105T115413243925Z-creditcard-pca-inductive-validation-f1-quantile-test
+20261105T114329131323Z-creditcard-maxent-pca-inductive-validation-f1-quantile-test
+20261105T121755831646Z-creditcard-convolutional-pca-order1-components-test
