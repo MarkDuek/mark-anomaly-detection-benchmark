@@ -1,0 +1,48 @@
+---
+const base = import.meta.env.BASE_URL;
+const maxentId = "20261105T114329131323Z-creditcard-maxent-pca-inductive-validation-f1-quantile-test";
+const convId = "20261105T121755831646Z-creditcard-convolutional-pca-order1-components-test";
+const pcaId = "20261105T115413243925Z-creditcard-pca-inductive-validation-f1-quantile-test";
+const explorer = (runId: string) => `${base}runs/explorer/?run=${encodeURIComponent(runId)}`;
+const comparison = `${base}runs/?dataset=creditcard&run=${maxentId}&run=${convId}&run=${pcaId}`;
+---
+
+<h3 class="landing-subheading">Inside one experiment</h3>
+<figure>
+  <div class="landing-chart" role="region" aria-label="PCA experiment signals; scroll horizontally on small screens" tabindex="0">
+    <img src={`${base}landing/creditcard-pca-run.svg`} width="720" height="610" loading="lazy" decoding="async" alt="Five aligned PCA panels: V1, V14, ground-truth anomalies, scores with a threshold of 9.1229, and predictions. The selected window includes detections and misses." />
+  </div>
+  <figcaption>Fig. 2 — PCA with 25 retained components. Red dots identify labeled anomalies; predictions flag scores at or above the dashed threshold. The aligned window shows both detections and misses. Display sampling retains every labeled anomaly, but not every normal observation; metrics below use the full test split.</figcaption>
+</figure>
+<p class="landing-prose"><a href={explorer(pcaId)}>Explore this experiment →</a> to inspect all feature channels and the complete exported view. A score is not a decision until calibration supplies a threshold: the figure connects that operating rule to the observations and labels.</p>
+
+<h3 class="landing-subheading">Across methods</h3>
+<div class="landing-table-scroll" role="region" aria-label="Credit Card test metrics; scroll horizontally on small screens" tabindex="0">
+  <table class="landing-results-table">
+    <caption>Credit Card test snapshot · 5 November 2026 · higher is better; bold is best among these three experiments</caption>
+    <thead><tr><th scope="col">Method</th><th scope="col">Components</th><th scope="col">Point F1</th><th scope="col">ROC-AUC</th><th scope="col">VUS-PR</th></tr></thead>
+    <tbody>
+      <tr data-run-id={maxentId}><th scope="row"><a href={explorer(maxentId)}>MaxEnt-PCA</a></th><td>27</td><td>0.6309</td><td>0.9075</td><td>0.2473</td></tr>
+      <tr data-run-id={convId}><th scope="row"><a href={explorer(convId)}>ConvPCA</a><small>Filter order 1</small></th><td>24</td><td>0.5974</td><td><strong>0.9362</strong></td><td><strong>0.3088</strong></td></tr>
+      <tr data-run-id={pcaId}><th scope="row"><a href={explorer(pcaId)}>PCA</a></th><td>25</td><td><strong>0.6982</strong></td><td>0.9093</td><td>0.2598</td></tr>
+    </tbody>
+  </table>
+</div>
+<figure>
+  <div class="landing-chart" role="region" aria-label="Precision–recall comparison; scroll horizontally on small screens" tabindex="0">
+    <img src={`${base}landing/creditcard-precision-recall.svg`} width="720" height="430" loading="lazy" decoding="async" alt="Credit Card test precision–recall curves: PCA average precision 0.6895, MaxEnt-PCA 0.6500, and ConvPCA 0.6016." />
+  </div>
+  <figcaption>Fig. 3 — Test precision–recall curves across operating thresholds. AP is average precision, as reported by the saved ranking metrics. These curves complement the thresholded F1 values rather than replacing them.</figcaption>
+</figure>
+<p class="landing-prose">PCA has the highest point F1 and average precision in this comparison; ConvPCA has the highest ROC-AUC and VUS-PR. The preferred method therefore depends on which errors and temporal tolerances matter. These are illustrative results on one dataset, not evidence of universal superiority. <a href={comparison}>Compare these three experiments →</a></p>
+
+<details class="landing-provenance">
+  <summary>Experiment and figure provenance</summary>
+  <p>All three experiments use validation-F1-quantile calibration and validation point F1 for model selection. Full-split metrics cover 170,885 test observations; the Explore page uses a display sample. The signal figure uses exported positions 900–1199 (2016-05-14 18:00:00 to 2017-05-05 20:00:00), V1 and V14, and the saved effective test threshold 9.1229. The axis follows the source dataset timestamps, not transaction acquisition dates.</p>
+  <ul>
+    <li><a href={explorer(maxentId)}>MaxEnt-PCA</a> · 27 components<br /><code>{maxentId}</code></li>
+    <li><a href={explorer(convId)}>ConvPCA</a> · 24 components, filter order 1<br /><code>{convId}</code></li>
+    <li><a href={explorer(pcaId)}>PCA</a> · 25 components<br /><code>{pcaId}</code></li>
+  </ul>
+  <p>This is an illustrative snapshot from 5 November 2026, not the final experiment results. Figures are fixed SVG files and the table contains fixed values; changing or removing experiment exports does not update them. Replace the figures, table values, and provenance together when final experiments are available.</p>
+</details>

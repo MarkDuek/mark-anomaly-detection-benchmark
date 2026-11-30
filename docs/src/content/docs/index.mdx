@@ -1,0 +1,98 @@
+---
+title: Multivariate Anomaly Detection Benchmark
+description: A reproducible framework for multivariate time-series anomaly detection, with a current study of principal-component subspace methods.
+hero:
+  title: Multivariate Anomaly Detection Benchmark
+  tagline: '<blockquote class="landing-intro"><p>A precise, reproducible reference for evaluating anomaly-detection methods on multivariate time-series data.</p></blockquote>'
+---
+
+import { LinkButton } from "@astrojs/starlight/components";
+import LandingResults from "../../components/LandingResults.astro";
+import "../../styles/landing.css";
+
+export const base = import.meta.env.BASE_URL;
+
+<div className="landing-page not-content">
+  <nav className="landing-actions" aria-label="Project links">
+    <LinkButton href={`${base}runs/`} icon="right-arrow">Explore results</LinkButton>
+    <LinkButton href={`${base}usage/`} variant="secondary">Usage</LinkButton>
+    <LinkButton href="https://github.com/MarkDuek/mark-anomaly-detection-benchmark" variant="minimal" icon="github">Code</LinkButton>
+  </nav>
+
+  <section aria-labelledby="1-a-framework-for-reproducible-evaluation">
+
+## 1. A framework for reproducible evaluation
+
+    <p>Comparing multivariate anomaly detectors requires more than reporting a final score. The source data, information available during fitting, configuration-selection procedure, and rule for turning anomaly scores into decisions all shape what a result means.</p>
+    <p>This benchmark records those choices in a shared experimental workflow. Its purpose is to make results reproducible and interpretable across datasets, models, and complementary evaluation measures, with test labels reserved for final evaluation.</p>
+  </section>
+
+  <section aria-labelledby="2-current-study-principal-component-subspace-methods">
+
+## 2. Current study: principal-component subspace methods
+
+    <p>Anomalies in multivariate time series can involve individual variables, relationships between channels, or patterns over time. Subspace methods approach detection by modeling the structure of the observations and identifying deviations from that representation.</p>
+    <p>The current study examines principal-component methods and their extensions within this broader framework; the framework itself is not restricted to this family. Reconstruction-based scoring measures what a retained representation leaves unexplained. Larger residuals indicate stronger deviations, while the methods differ in the structure they preserve and how they estimate it.</p>
+    <dl className="landing-methods">
+      <div><dt><a href={`${base}models/pca/`}>PCA</a></dt><dd>Orthogonal linear directions that preserve variance.</dd></div>
+      <div><dt><a href={`${base}models/robust-pca/`}>Robust PCA</a></dt><dd>Low-rank structure separated from sparse deviations.</dd></div>
+      <div><dt>Kernel PCA / <a href={`${base}models/nystrom-kpca/`}>Nyström KPCA</a></dt><dd>Nonlinear feature spaces, with landmarks reducing kernel memory requirements.</dd></div>
+      <div><dt><a href={`${base}models/convolutional-pca/`}>Convolutional PCA</a></dt><dd>Temporal filters that model relationships across channels and neighboring timestamps.</dd></div>
+      <div><dt><a href={`${base}models/maxent-pca/`}>Maximum-entropy PCA</a></dt><dd>A projected-distribution objective that goes beyond variance alone.</dd></div>
+    </dl>
+  </section>
+
+  <section aria-labelledby="3-benchmark-design">
+
+## 3. Benchmark design
+
+    <p>A detector is only one part of an experiment. Dataset manifests pin source revisions, schemas, and checksums. Experiment definitions record parameter candidates, data-access protocols, threshold selectors, and metrics, making the choices behind a result inspectable.</p>
+
+    <figure>
+      <ol className="benchmark-flow" aria-label="Benchmark workflow">
+        <li><span>01 / Source</span><strong>Dataset</strong><p>Pinned provenance, checked schemas, explicit splits.</p></li>
+        <li><span>02 / Learn</span><strong>Model</strong><p>Fit and score under the selected protocol.</p></li>
+        <li><span>03 / Detect</span><strong>Anomaly scores</strong><p>Higher scores indicate more anomalous observations.</p></li>
+        <li><span>04 / Calibrate</span><strong>Threshold</strong><p>Validation selects the score-to-decision rule.</p></li>
+        <li><span>05 / Evaluate</span><strong>Test results</strong><p>Metrics and visualizations from saved experiments.</p></li>
+      </ol>
+      <figcaption>Fig. 1 — From a versioned dataset to an inspectable experiment. Test labels are used for evaluation, never for model or threshold selection.</figcaption>
+    </figure>
+
+    <p><a href={`${base}protocols/inductive/`}>Inductive methods</a> learn from training data and score validation and test data without refitting. <a href={`${base}protocols/transductive/`}>Transductive methods</a> fit and score each complete batch independently. Both use validation for configuration selection and threshold calibration. Test features are available only as the protocol permits; test labels never guide these decisions.</p>
+    <p>The design draws on TSB-AD <a href="#ref-tsb-ad" aria-label="Reference 1: TSB-AD">[1]</a> and mTSBench <a href="#ref-mtsbench" aria-label="Reference 2: mTSBench">[2]</a> for benchmark methodology and evaluation practices. Current datasets come from mTSBench. This framework explicitly separates fitting, selection, calibration, and final evaluation; it does not claim to reproduce either benchmark's full study.</p>
+  </section>
+
+  <section aria-labelledby="4-an-experiment-in-practice">
+
+## 4. An experiment in practice
+
+    <p>The <a href={`${base}datasets/creditcard/`}>Credit Card dataset</a> provides 29 transaction features. These three saved experiments standardize features using training statistics, search 1–28 retained components, and select configurations by validation point F1. All use the inductive protocol and validation-F1-quantile calibration; the transferred validation tail fraction determines each test threshold without test labels.</p>
+    <LandingResults />
+  </section>
+
+  <section className="landing-documentation" aria-labelledby="5-technical-documentation">
+
+## 5. Technical documentation
+
+    <p>Follow each part of the experiment into its implementation and evaluation details.</p>
+    <div className="documentation-map">
+      <a href={`${base}models/`}><strong>Models</strong><span>Methods evaluated by the benchmark.</span></a>
+      <a href={`${base}protocols/`}><strong>Protocols</strong><span>Evaluation procedures and data splits.</span></a>
+      <a href={`${base}thresholds/`}><strong>Thresholds</strong><span>Rules for converting scores into decisions.</span></a>
+      <a href={`${base}datasets/`}><strong>Datasets</strong><span>Time-series data used for experiments.</span></a>
+      <a href={`${base}metrics/`}><strong>Metrics</strong><span>Measures used to assess results.</span></a>
+      <a href={`${base}runs/`}><strong>Experiments</strong><span>Compare results and explore individual experiments.</span></a>
+    </div>
+  </section>
+
+  <section className="landing-references" aria-labelledby="selected-references">
+
+## Selected references
+
+    <ol>
+      <li id="ref-tsb-ad">Q. Liu and J. Paparrizos. <a href="https://github.com/TheDatumOrg/TSB-AD">The Elephant in the Room: Towards a Reliable Time-Series Anomaly Detection Benchmark.</a> NeurIPS, 2024.</li>
+      <li id="ref-mtsbench">X. Zhou, C. Brif, and I. Lourentzou. <a href="https://openreview.net/forum?id=8LfB8HD1WU">mTSBench: Benchmarking Multivariate Time Series Anomaly Detection and Model Selection at Scale.</a> TMLR, 2026.</li>
+    </ol>
+  </section>
+</div>

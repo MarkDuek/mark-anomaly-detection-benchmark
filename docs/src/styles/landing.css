@@ -1,0 +1,242 @@
+body:has(.landing-page) .hero {
+  display: block;
+  margin: 2rem 0 0;
+  padding: 0;
+}
+
+body:has(.landing-page) .hero .stack {
+  text-align: start;
+}
+
+body:has(.landing-page) .hero .copy {
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+body:has(.landing-page) .hero h1 {
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  overflow-wrap: break-word;
+}
+
+body:has(.landing-page) .landing-intro {
+  margin: 0;
+}
+
+body:has(.landing-page) starlight-toc a {
+  color: var(--text-muted);
+}
+
+body:has(.landing-page) starlight-toc a:is(:hover, :focus-visible, [aria-current="true"]) {
+  color: var(--accent);
+}
+
+.landing-page {
+  container-type: inline-size;
+}
+
+.landing-page .landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 1.5rem 0 0;
+}
+
+.landing-page .landing-actions .sl-link-button {
+  margin: 0;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding: 0.75rem 1rem;
+}
+
+.landing-page .sl-link-button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--background);
+}
+
+.landing-page .sl-link-button.primary:hover {
+  background: var(--accent-hover);
+}
+
+.landing-page a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.landing-page section {
+  margin-block: 3rem;
+}
+
+.landing-page h2 {
+  display: block;
+  padding-inline-end: 0;
+  margin-block: 0 1rem;
+}
+
+.landing-page section > p,
+.landing-page .landing-prose {
+  margin-block: 0 1rem;
+}
+
+.landing-page a:not(.sl-link-button):not(.documentation-map a) {
+  color: var(--accent);
+  text-underline-offset: 0.15em;
+}
+
+.landing-page .sl-heading-wrapper {
+  margin-bottom: 1rem;
+}
+
+.landing-page .landing-methods > div {
+  border-top: 1px solid var(--border);
+  padding-block: 1rem;
+}
+
+.landing-page .landing-methods dt {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.landing-page .landing-methods dd {
+  margin-top: 0.25rem;
+  color: var(--text-secondary);
+}
+
+.landing-page .landing-subheading {
+  margin-block: 2rem 1rem;
+}
+
+.landing-page .landing-chart,
+.landing-page .landing-table-scroll {
+  overflow-x: auto;
+}
+
+.landing-page .landing-chart > img {
+  display: block;
+  width: 100%;
+  min-width: 36rem;
+  height: auto;
+}
+
+.landing-page .landing-results-table {
+  min-width: 36rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-page .landing-results-table caption {
+  margin-bottom: 0.75rem;
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.landing-page .landing-results-table th {
+  text-align: left;
+}
+
+.landing-page .landing-results-table td {
+  text-align: right;
+}
+
+.landing-page .landing-results-table small {
+  display: block;
+  font-weight: 400;
+}
+
+.landing-page .landing-provenance,
+.landing-page .landing-references ol {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.landing-page .landing-provenance summary {
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.landing-page .landing-provenance p,
+.landing-page .landing-provenance li,
+.landing-page .landing-references li + li {
+  margin-top: 0.75rem;
+}
+
+.landing-page .landing-provenance code {
+  overflow-wrap: anywhere;
+}
+
+.landing-page .landing-provenance ul,
+.landing-page .landing-references ol {
+  padding-left: 1.25rem;
+}
+
+.landing-page :is(.landing-chart, .landing-table-scroll, summary):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.landing-page figure {
+  margin: 2rem 0;
+}
+
+.landing-page .benchmark-flow {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-page .benchmark-flow li {
+  border-top: 2px solid var(--accent);
+  padding-top: 1rem;
+}
+
+.landing-page .benchmark-flow span {
+  color: var(--accent);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.landing-page .benchmark-flow strong {
+  display: block;
+  margin-block: 0.75rem 0.5rem;
+  font-size: 0.9375rem;
+}
+
+.landing-page .benchmark-flow p,
+.landing-page figcaption {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.landing-page figcaption {
+  margin-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.75rem;
+}
+
+@container (max-width: 40rem) {
+  .landing-page .benchmark-flow {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+  }
+
+  .landing-page .benchmark-flow li {
+    border-top: 0;
+    border-inline-start: 2px solid var(--accent);
+    padding: 0 0 0 1rem;
+  }
+
+  .landing-page .benchmark-flow strong {
+    margin-block: 0.25rem;
+  }
+}

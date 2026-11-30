@@ -45,6 +45,7 @@ const selected = () => inputs.filter((input) => input.checked).map((input) => in
 
 reload();
 assert.deepEqual(selected(), ["a1", "a2"]);
+assert.equal(context.runSelection.textContent, "2 experiments selected");
 context.datasetSelector.value = "b";
 vm.runInContext("renderOptions()", context);
 inputs.forEach((input) => input.checked = input.value === "b3");
@@ -52,6 +53,7 @@ vm.runInContext("refreshSelection()", context);
 reload();
 assert.equal(context.datasetSelector.value, "b");
 assert.deepEqual(selected(), ["b3"]);
+assert.equal(context.runSelection.textContent, "1 experiment selected");
 assert.equal(window.location.searchParams.get("other"), "keep");
 assert.equal(window.location.hash, "#compare");
 
@@ -59,6 +61,7 @@ inputs.forEach((input) => input.checked = false);
 vm.runInContext("refreshSelection()", context);
 reload();
 assert.deepEqual(selected(), []);
+assert.equal(context.runSelection.textContent, "0 experiments selected");
 
 window.location = new URL("https://example.com/runs/?dataset=b&run=missing&run=a1&run=b2");
 reload();

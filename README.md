@@ -1,4 +1,4 @@
-# Mark's Multivariate Anomaly Detection Benchmark
+# Multivariate Anomaly Detection Benchmark
 
 <p align="center">
   <a href="https://github.com/MarkDuek/mark-anomaly-detection-benchmark"><img alt="Version 0.1.0" src="https://img.shields.io/badge/version-0.1.0-4f46e5?style=for-the-badge"></a>

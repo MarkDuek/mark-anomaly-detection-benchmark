@@ -9,9 +9,9 @@ export default defineConfig({
   base: "/mark-anomaly-detection-benchmark/",
   integrations: [
     starlight({
-      title: "Mark's Multivariate Anomaly Detection Benchmark",
+      title: "Multivariate Anomaly Detection Benchmark",
       description:
-        "A benchmark-oriented workspace for multivariate time-series anomaly detection.",
+        "A reproducible framework for multivariate time-series anomaly detection, with a current study of principal-component subspace methods.",
       social: [
         {
           icon: "github",
@@ -24,6 +24,7 @@ export default defineConfig({
         { label: "Usage", link: "/usage/" },
         {
           label: "Models",
+          collapsed: true,
           items: [
             { label: "Overview", link: "/models/" },
             { label: "PCA", link: "/models/pca/" },
@@ -35,6 +36,7 @@ export default defineConfig({
         },
         {
           label: "Protocols",
+          collapsed: true,
           items: [
             { label: "Overview", link: "/protocols/" },
             { label: "Inductive", link: "/protocols/inductive/" },
@@ -43,6 +45,7 @@ export default defineConfig({
         },
         {
           label: "Thresholds",
+          collapsed: true,
           items: [
             { label: "Overview", link: "/thresholds/" },
             { label: "Validation F1", link: "/thresholds/validation-f1/" },
@@ -54,6 +57,7 @@ export default defineConfig({
         },
         {
           label: "Datasets",
+          collapsed: true,
           items: [
             { label: "Overview", link: "/datasets/" },
             { label: "CalIt2", link: "/datasets/calit2/" },
@@ -62,6 +66,7 @@ export default defineConfig({
         },
         {
           label: "Metrics",
+          collapsed: true,
           items: [
             { label: "Overview", link: "/metrics/" },
             { label: "Point", link: "/metrics/point/" },
@@ -74,10 +79,11 @@ export default defineConfig({
           ],
         },
         {
-          label: "Runs",
+          label: "Experiments",
+          collapsed: true,
           items: [
-            { label: "Compare runs", link: "/runs/" },
-            { label: "Run explorer", link: "/runs/explorer/" },
+            { label: "Compare", link: "/runs/" },
+            { label: "Explore", link: "/runs/explorer/" },
           ],
         },
       ],

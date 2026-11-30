@@ -1,11 +1,11 @@
 <section class="run-comparison" aria-labelledby="comparison-heading">
-  <h2 id="comparison-heading">Compare runs</h2>
-  <p>Select a dataset, then choose experiment runs to compare. Open any selected run for its detailed signal view.</p>
+  <h2 id="comparison-heading">Compare experiments</h2>
+  <p>Select a dataset, then choose experiments to compare. Open any selected experiment for its detailed signal view.</p>
   <div class="run-controls">
     <label>Dataset <select id="dataset-selector"></select></label>
-    <details class="feature-selector comparison-run-selector"><summary id="run-selection">Runs</summary><div id="comparison-options"></div><button type="button" id="select-all-runs">Select all</button><button type="button" id="clear-runs">Clear</button></details>
+    <details class="feature-selector comparison-run-selector"><summary id="run-selection">Experiments</summary><div id="comparison-options"></div><button type="button" id="select-all-runs">Select all</button><button type="button" id="clear-runs">Clear</button></details>
   </div>
-  <p id="comparison-status" class="run-status">Loading run data…</p>
+  <p id="comparison-status" class="run-status">Loading experiment data…</p>
   <label class="dataset-picker">Metric family <select id="metric-family">
     <option value="overview">Overview</option>
     <option value="point">Point</option>
@@ -61,7 +61,7 @@
     window: ["vus_prediction.precision", "vus_prediction.recall", "vus_prediction.f1"],
   };
   const selected = () => [...options.querySelectorAll("input:checked")].map((input) => input.value);
-  const updateRunSelection = () => { runSelection.textContent = `${selected().length} run${selected().length === 1 ? "" : "s"} selected`; };
+  const updateRunSelection = () => { runSelection.textContent = `${selected().length} experiment${selected().length === 1 ? "" : "s"} selected`; };
   const refreshSelection = () => {
     const url = new URL(window.location.href);
     url.searchParams.set("dataset", datasetSelector.value);
@@ -90,7 +90,7 @@
     const ids = selected();
     table.replaceChildren();
     parameterTable.replaceChildren();
-    if (!ids.length) { table.createCaption().textContent = "Select one or more runs to compare their metrics."; parameterSection.hidden = true; return; }
+    if (!ids.length) { table.createCaption().textContent = "Select one or more experiments to compare their metrics."; parameterSection.hidden = true; return; }
     const metricNames = columns[metricFamily.value];
     if (sortColumn === "run") ids.sort((left, right) => sortDirection * runs[left].display_name.localeCompare(runs[right].display_name));
     if (metricNames.includes(sortColumn)) ids.sort((left, right) => {
@@ -100,7 +100,7 @@
     });
     const header = document.createElement("tr");
     const sortIndicator = (column) => sortColumn === column ? sortDirection === 1 ? " ↑" : " ↓" : "";
-    header.innerHTML = `<th><button type="button" data-sort="run">Run${sortIndicator("run")}</button></th>${metricNames.map((name) => `<th><button type="button" data-sort="${name}">${metricLabel(name)}${sortIndicator(name)}</button></th>`).join("")}`;
+    header.innerHTML = `<th><button type="button" data-sort="run">Experiment${sortIndicator("run")}</button></th>${metricNames.map((name) => `<th><button type="button" data-sort="${name}">${metricLabel(name)}${sortIndicator(name)}</button></th>`).join("")}`;
     table.append(header);
     const maximums = new Map(metricNames.map((name) => [name, Math.max(...ids.map((id) => Number(new Map(entries(runs[id])).get(name) ?? -Infinity)))]));
     ids.forEach((id) => { const row = document.createElement("tr"); const metrics = new Map(entries(runs[id])); row.innerHTML = `<th><a href="${import.meta.env.BASE_URL}runs/explorer/?run=${encodeURIComponent(id)}">${runs[id].display_name}</a><small>${runs[id].run_time}</small></th>${metricNames.map((name) => { const metric = metrics.get(name); const formatted = value(metric); const isMaximum = metric != null && Number(metric) === maximums.get(name); return `<td>${isMaximum ? `<strong>${formatted}</strong>` : formatted}</td>`; }).join("")}`; table.append(row); });
@@ -108,7 +108,7 @@
     const parameters = [...new Set(ids.flatMap((id) => Object.keys(runs[id].configuration.selected_parameters)))];
     parameterSection.hidden = !parameters.length;
     if (parameters.length) {
-      parameterTable.innerHTML = `<tr><th>Run</th>${parameters.map((parameter) => `<th>${parameterLabel(parameter)}</th>`).join("")}</tr>${ids.map((id) => `<tr><th>${runs[id].display_name}</th>${parameters.map((parameter) => `<td>${parameter in runs[id].configuration.selected_parameters ? parameterValue(runs[id].configuration.selected_parameters[parameter]) : "—"}</td>`).join("")}</tr>`).join("")}`;
+      parameterTable.innerHTML = `<tr><th>Experiment</th>${parameters.map((parameter) => `<th>${parameterLabel(parameter)}</th>`).join("")}</tr>${ids.map((id) => `<tr><th>${runs[id].display_name}</th>${parameters.map((parameter) => `<td>${parameter in runs[id].configuration.selected_parameters ? parameterValue(runs[id].configuration.selected_parameters[parameter]) : "—"}</td>`).join("")}</tr>`).join("")}`;
     }
   };
   async function renderCurves() {
@@ -186,5 +186,5 @@
     const requestedDataset = new URLSearchParams(window.location.search).get("dataset");
     if (datasets.includes(requestedDataset)) datasetSelector.value = requestedDataset;
     datasetSelector.addEventListener("change", renderOptions); status.hidden = true; renderOptions();
-  }).catch(() => { status.textContent = "No generated or published run data is available."; });
+  }).catch(() => { status.textContent = "No generated or published experiment data is available."; });
 </script>

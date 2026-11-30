@@ -66,15 +66,15 @@ Run both phases together:
 make run EXPERIMENT=calit2-pca-inductive
 ```
 
-## Visualize Runs
+## Visualize Experiments
 
-After test artifacts exist, export the interactive run data:
+After test artifacts exist, export the interactive experiment data:
 
 ```sh
 make visualize
 ```
 
-This writes `docs/public/runs.json`. The documentation site uses it for its run comparison and explorer pages.
+This writes `docs/public/runs.json`. The documentation site uses it for the **Compare** and **Explore** pages under **Experiments**.
 
 To publish selected local visualizations to GitHub Pages, add their test-run IDs to `docs/published-runs.txt` and run:
 
@@ -84,7 +84,7 @@ make publish
 
 This copies the selected generated files to `docs/public/published-runs/`. Commit both that directory and `docs/published-runs.txt`; after running `make setup` once, the pre-commit hook runs `make publish` automatically whenever the list changes.
 
-For saved runs containing `training_history.json`, `make visualize` writes an interactive `training.html` beside that file and exposes it through an **Open training diagnostics** link in the run explorer. Historical MaxEnt-PCA runs can contain this history; new fits record only final diagnostics, not periodic monitoring or training charts.
+For saved experiments containing `training_history.json`, `make visualize` writes an interactive `training.html` beside that file and exposes it through an **Open training diagnostics** link on the **Explore** page. Historical MaxEnt-PCA experiments can contain this history; new fits record only final diagnostics, not periodic monitoring or training charts.
 
 ## Quality Checks
 

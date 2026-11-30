@@ -1,16 +1,16 @@
 <section class="run-explorer" aria-labelledby="experiment-summary">
   <div class="run-controls">
-    <label>Run <select id="run-selector"></select></label>
+    <label>Experiment <select id="run-selector"></select></label>
     <details class="feature-selector"><summary>Features</summary><div id="feature-options"></div><button type="button" id="select-all">Select all</button><button type="button" id="clear-features">Clear</button></details>
   </div>
-  <p id="run-status" class="run-status">Loading run data…</p>
+  <p id="run-status" class="run-status">Loading experiment data…</p>
   <section id="selected-run" hidden>
     <h2 id="experiment-summary">Experiment summary</h2>
     <p><strong id="experiment-id"></strong><br /><code id="run-id"></code></p>
     <p id="training-link-container" hidden><a id="training-link" target="_blank" rel="noopener">Open training diagnostics ↗</a></p>
     <div id="metric-summary" class="metric-summary"></div>
     <section class="run-configuration" aria-labelledby="configuration-heading">
-      <h3 id="configuration-heading">Run configuration</h3>
+      <h3 id="configuration-heading">Experiment configuration</h3>
       <table><tbody id="configuration-details"></tbody></table>
     </section>
     <div id="plot" aria-label="Synchronized experiment signals, anomaly score, prediction, and ground truth"></div>
@@ -190,7 +190,7 @@
       curveStatus.textContent = unavailable.length ? `${unavailable.join(" and ")} curves: N/A (single-class labels).` : "";
       curvePlots.hidden = !hasCurves;
     } catch (error) {
-      if (!request.signal.aborted) curveStatus.textContent = "Could not load ranking curves for this run.";
+      if (!request.signal.aborted) curveStatus.textContent = "Could not load ranking curves for this experiment.";
     }
   }
 
@@ -214,5 +214,5 @@
     }
     throw new Error("No run data");
   }
-  loadRuns().then((data) => { runs = data; selector.replaceChildren(...Object.entries(runs).map(([id, run]) => new Option(`${run.display_name} — ${run.run_time}`, id))); const requested = new URLSearchParams(window.location.search).get("run"); if (requested in runs) selector.value = requested; selector.addEventListener("change", renderRun); status.hidden = true; selectedRun.hidden = false; renderRun(); }).catch(() => { status.textContent = "No generated or published run data is available."; });
+  loadRuns().then((data) => { runs = data; selector.replaceChildren(...Object.entries(runs).map(([id, run]) => new Option(`${run.display_name} — ${run.run_time}`, id))); const requested = new URLSearchParams(window.location.search).get("run"); if (requested in runs) selector.value = requested; selector.addEventListener("change", renderRun); status.hidden = true; selectedRun.hidden = false; renderRun(); }).catch(() => { status.textContent = "No generated or published experiment data is available."; });
 </script>
